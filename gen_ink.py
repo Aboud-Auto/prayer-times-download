@@ -24,11 +24,22 @@ for si,s in enumerate(J['suras']):
         pages[pr['p']-1].setdefault(r['l'],[]).append((si,ai,r))
         if ai>=1:texts.append((si+1,ai,r['t']))
 
+# رقم الآية: بناخد الأرقام بس من رسم الخط (أول 15 مسار هم الإطار القديم)، والإطار الجديد من frame.py
+sys.path.insert(0,'/tmp')
+from frame import FRAME
+MARKS={F.getGlyphOrder()[shape('\u06dd'+''.join(chr(0x660+int(c)) for c in str(n)),'')[0][0][0]] for n in range(1,287)}
+def digits(ops):
+  cs=[];cur=[]
+  for o in ops:
+    if o[0]=='moveTo' and cur:cs.append(cur);cur=[]
+    cur.append(o)
+  cs.append(cur);assert len(cs)>15
+  return [o for c in cs[15:] if len({q for _,a in c for q in a})>1 for o in c]
 def build(out):
   gs=F.getGlyphSet();order=F.getGlyphOrder();idx={};paths=[];rowsall=[];missing=0;ext=[];err=[]
   def gi(g):
     if g not in idx:
-      pen=DecomposingRecordingPen(gs);gs[order[g]].draw(pen);idx[g]=len(paths);paths.append(pen.value)
+      pen=DecomposingRecordingPen(gs);gs[order[g]].draw(pen);idx[g]=len(paths);paths.append(digits(pen.value) if order[g] in MARKS else pen.value)
     return idx[g]
   for p in range(604):
     rows=[]
@@ -76,6 +87,7 @@ def build(out):
     for k,mk,a,s in ws:
       flow.write(struct.pack('>bhh',k+(4 if mk else 0),round(a),len(s)))
       for q in s:flow.write(struct.pack('>hhh',q[0],round(q[1]),round(q[2])))
+  assert len(MARKS)==286;paths.extend(FRAME)
   b=io.BytesIO();W=lambda f,*a:b.write(struct.pack('>'+f,*a))
   W('i',len(paths))
   for ops in paths:
