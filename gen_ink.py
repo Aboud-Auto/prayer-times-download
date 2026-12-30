@@ -60,6 +60,22 @@ def build(out):
         x=left-(s[i]*z if i<n-1 else 0)
       rows.append(({'text':0,'bism':1,'sura':2}[k],round(z*10000),round(c*X*10000),G))
     rowsall.append(rows)
+  # صفحات «خط كبير»: نفس الكلمات بعرضها الطبيعي، والبرنامج بيوزعها على السطور
+  flow=io.BytesIO();foff=[]
+  for p in range(604):
+    foff.append(flow.tell());ws=[]
+    for li,row in enumerate(J['lines'][p],1):
+      k={'text':0,'bism':1,'sura':2}[row['k']]
+      for _,_,r in pages[p].get(li,[]):
+        fs=r.get('f') or [];gg=r.get('g') or []
+        for j,t in enumerate(r['t'].split(' ')):
+          if not t:continue
+          f=gg[j] if j<len(gg) and gg[j] is not None else ','.join(x for x in ((fs[j] if j<len(fs) else '') or '').split(',') if x[:1]=='z')
+          s,a=shape(t,f);ws.append((k,'\u06dd' in t,a,[(gi(q),x,y) for q,x,y in s]))
+    flow.write(struct.pack('>h',len(ws)))
+    for k,mk,a,s in ws:
+      flow.write(struct.pack('>bhh',k+(4 if mk else 0),round(a),len(s)))
+      for q in s:flow.write(struct.pack('>hhh',q[0],round(q[1]),round(q[2])))
   b=io.BytesIO();W=lambda f,*a:b.write(struct.pack('>'+f,*a))
   W('i',len(paths))
   for ops in paths:
@@ -77,6 +93,10 @@ def build(out):
       body.write(struct.pack('>bhhh',k,z,c,len(G)))
       for g in G:body.write(struct.pack('>Hhh',*g))
   for o in offs:W('i',o)
-  b.write(body.getvalue());open(out,'wb').write(b.getvalue())
+  b.write(body.getvalue())
+  fl=b.tell()
+  for o in foff:W('i',o)
+  b.write(flow.getvalue());W('i',fl)
+  open(out,'wb').write(b.getvalue())
   import zlib
   print('glyphs',len(paths),'bytes',b.tell(),'z',len(zlib.compress(b.getvalue(),9)),'missing',missing,'worst width err',sorted(err)[-3:],'maxglyph idx ok',len(paths)<32768)
