@@ -1,6 +1,6 @@
 # مواعيد الصلاة - تحميل التطبيق (أندرويد)
 
-## [⬇️ اضغط هنا لتحميل التطبيق - نسخة 4.1](https://github.com/Aboud-Auto/prayer-times-download/raw/main/prayer-times-4.1.apk)
+## [⬇️ اضغط هنا لتحميل التطبيق - نسخة 4.2](https://github.com/Aboud-Auto/prayer-times-download/raw/main/prayer-times-4.2.apk)
 
 بعد التحميل افتح الملف واختار **تثبيت**. لو ظهرت رسالة "مصادر غير معروفة" فعّل السماح، ولو ظهر Play Protect اختار "تثبيت على أي حال".
 
