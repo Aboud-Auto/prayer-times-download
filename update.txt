@@ -1,0 +1,6 @@
+code=18
+name=2.7
+file=prayer-times-2.7.apk
+size=26961646
+sha256=a2c6e63894ee7f71d58be21b4539fc69d7a90ddfe5a0220ee3c112eb6026e904
+notes=البرنامج بقى يحدّث نفسه من جواه.
